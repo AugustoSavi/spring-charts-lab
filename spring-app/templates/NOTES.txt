@@ -1,0 +1,22 @@
+Spring Boot application deployed with the generic chart.
+
+  Release:  {{ .Release.Name }}
+  Namespace: {{ .Release.Namespace }}
+  Image:    {{ include "spring-app.image" . }}
+  Track:    {{ .Values.track | default "standalone" }}
+
+{{- if .Values.service.enabled }}
+
+Service:
+  {{ include "spring-app.fullname" . }}:{{ .Values.service.port }} ({{ .Values.service.type }})
+
+Port-forward:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "spring-app.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://127.0.0.1:8080{{ .Values.probes.readiness.httpGet.path }}
+{{- end }}
+
+{{- if .Values.service.enabled }}
+
+Run the smoke test:
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- end }}

@@ -1,0 +1,20 @@
+image:
+  repository: localhost:5000/spring-app
+  tag: test
+  pullPolicy: IfNotPresent
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 384Mi
+
+tests:
+  enabled: true

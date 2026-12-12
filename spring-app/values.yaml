@@ -1,0 +1,158 @@
+# Default values for the generic Spring Boot chart.
+# Every value below can be overridden per environment with -f values.yaml.
+
+nameOverride: ""
+fullnameOverride: ""
+
+workload:
+  enabled: true
+
+replicaCount: 1
+
+image:
+  repository: localhost:5000/spring-app
+  # When empty, .Chart.AppVersion is used.
+  tag: ""
+  # When set, it wins over tag (e.g. sha256:...).
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+revisionHistoryLimit: 3
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+commonLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  # Must match the image user. Avoid 10000-19999 here: k3s on Android denies
+  # socket() to UIDs in the app range (Tomcat gets EPERM). 65532 is the
+  # distroless "nonroot" UID and is safe on both Linux and Android/Termux.
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+containerPort: 8080
+
+# JVM tuned for a small node (Galaxy A50). Override for bigger hosts.
+javaOpts: "-XX:MaxRAMPercentage=45 -XX:MaxMetaspaceSize=96m -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+
+env: []
+envFrom: []
+
+configMap:
+  enabled: false
+  # Use an existing ConfigMap instead of rendering one.
+  existingName: ""
+  data: {}
+
+secret:
+  enabled: false
+  # Use an existing Secret instead of rendering one.
+  existingName: ""
+  # Prefer stringData to keep values readable; Kubernetes encodes them.
+  stringData: {}
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  annotations: {}
+  extraLabels: {}
+
+# Adds a stable "track" label (blue/green). It is part of the selector, so
+# changing it on an existing release requires a reinstall.
+track: ""
+
+probes:
+  startup:
+    enabled: true
+    httpGet:
+      path: /ping
+      port: http
+    # 60 * 5s = 5 minutes. Spring Boot cold start on the A50 can exceed 60s.
+    failureThreshold: 60
+    periodSeconds: 5
+    timeoutSeconds: 3
+  readiness:
+    enabled: true
+    httpGet:
+      path: /ping
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  liveness:
+    enabled: true
+    httpGet:
+      path: /ping
+      port: http
+    initialDelaySeconds: 60
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    # One full core keeps the JVM cold start reasonable on the A50.
+    cpu: 1000m
+    memory: 512Mi
+
+# Mount an emptyDir on /tmp so readOnlyRootFilesystem can stay enabled.
+tmpDir:
+  enabled: true
+  sizeLimit: 64Mi
+
+extraVolumes: []
+extraVolumeMounts: []
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: null
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+terminationGracePeriodSeconds: 30
+
+tests:
+  enabled: true
+  image: busybox:1.36
+  path: /ping
+  timeoutSeconds: 5

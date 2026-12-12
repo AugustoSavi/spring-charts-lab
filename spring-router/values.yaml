@@ -1,0 +1,25 @@
+# Value used by the spring-app chart for app.kubernetes.io/name.
+appName: spring-app
+
+# blue or green. Change it and run helm upgrade to promote the other track.
+activeTrack: blue
+
+fullnameOverride: ""
+commonLabels: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  annotations: {}
+  # Fixed NodePort, used only when type=NodePort. On the Galaxy A50 this makes
+  # the app reachable from any Tailscale device at
+  # http://galaxy-a50:<nodePort>/ping (MagicDNS) or http://100.x.x.x:<nodePort>/ping.
+  # Leave empty to let Kubernetes allocate a port.
+  nodePort: ""
+
+tests:
+  enabled: true
+  image: busybox:1.36
+  path: /ping
+  timeoutSeconds: 5

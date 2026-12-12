@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "spring-router values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["appName", "activeTrack"],
+  "properties": {
+    "appName": { "type": "string", "minLength": 1 },
+    "activeTrack": { "type": "string", "enum": ["blue", "green"] },
+    "fullnameOverride": { "type": "string" },
+    "commonLabels": { "type": "object", "additionalProperties": true },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"]
+        },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "targetPort": { "type": ["integer", "string"] },
+        "annotations": { "type": "object", "additionalProperties": true },
+        "nodePort": {
+          "anyOf": [
+            { "type": "integer", "minimum": 30000, "maximum": 32767 },
+            { "type": "string", "maxLength": 0 }
+          ]
+        }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": { "type": "string" },
+        "path": { "type": "string" },
+        "timeoutSeconds": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

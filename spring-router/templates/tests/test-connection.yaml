@@ -1,0 +1,36 @@
+{{- if .Values.tests.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "spring-router.name" . }}-test-connection
+  labels:
+    {{- include "spring-router.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: wget
+      image: {{ .Values.tests.image | quote }}
+      imagePullPolicy: IfNotPresent
+      command:
+        - wget
+      args:
+        - -qO-
+        - --timeout={{ .Values.tests.timeoutSeconds }}
+        - http://{{ include "spring-router.name" . }}:{{ .Values.service.port }}{{ .Values.tests.path }}
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+{{- end }}

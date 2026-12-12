@@ -1,0 +1,12 @@
+track: green
+
+service:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 160Mi
+  limits:
+    cpu: 400m
+    memory: 384Mi

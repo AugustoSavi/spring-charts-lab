@@ -1,0 +1,14 @@
+track: blue
+
+# In blue/green mode each track has its own release. The stable Service is
+# rendered by the spring-router chart, so per-track Services stay disabled.
+service:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 160Mi
+  limits:
+    cpu: 400m
+    memory: 384Mi
