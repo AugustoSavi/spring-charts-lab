@@ -81,6 +81,8 @@ service:
   type: ClusterIP
   port: 80
   targetPort: 8080
+  # Pin a NodePort when type=NodePort (empty = let k3s allocate).
+  nodePort: ""
   annotations: {}
   extraLabels: {}
 
