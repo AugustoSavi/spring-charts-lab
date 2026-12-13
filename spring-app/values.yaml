@@ -145,6 +145,11 @@ pdb:
   enabled: false
   minAvailable: 1
 
+# Ingress NetworkPolicy (same-namespace -> containerPort). The k3s default
+# flannel CNI does not enforce it; kept as manifest contract.
+networkPolicy:
+  enabled: false
+
 nodeSelector: {}
 tolerations: []
 affinity: {}

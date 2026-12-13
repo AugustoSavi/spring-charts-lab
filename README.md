@@ -33,12 +33,23 @@ helm template spring-app-green spring-app -f spring-app/ci/green-values.yaml --s
 helm template spring-router spring-router -f spring-router/ci/values.yaml
 ```
 
-## Publicar como chart OCI no Zot (opcional)
+## Publicar como chart OCI no Zot
+
+Via `spring-pipeline-lab/scripts/08-publish-charts.sh` (lint + package + push
+para `oci://localhost:5000/charts` + leitura de volta com `helm show chart`;
+Zot é HTTP puro, por isso `--plain-http`). Validado: `spring-app:0.2.0` e
+`spring-router:0.2.0` publicados e deploy da green consumindo a ref OCI.
 
 ```sh
-helm package spring-app spring-router
-helm push spring-app-0.1.0.tgz oci://localhost:5000/charts --plain-http
-helm push spring-router-0.1.0.tgz oci://localhost:5000/charts --plain-http
+CHARTS_DIR=~/Documentos/spring-charts-lab bash scripts/08-publish-charts.sh
+# deploy consumindo OCI:
+HELM_CHART=oci://localhost:5000/charts/spring-app HELM_CHART_VERSION=0.2.0 bash scripts/05-deploy.sh
 ```
 
 Os `.tgz` gerados estão no `.gitignore` — publicar é sempre explícito.
+
+`spring-app` 0.2.0 adiciona `networkPolicy.enabled` (default off; ingress
+same-namespace -> containerPort — o flannel padrão do k3s não impõe, é o
+contrato p/ CNI com enforcement) e mantém `pdb.enabled` (default off no chart;
+ligado nas values blue/green da app). Imagens podem ser assinadas com cosign
+(no publish do CI, `sign_image=true` no reusable `build.yml`).
