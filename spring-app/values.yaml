@@ -34,6 +34,9 @@ serviceAccount:
   name: ""
 
 podAnnotations: {}
+# Annotations on the Deployment object itself (e.g. Reloader's
+# reloader.stakater.com/auto to restart pods when a watched Secret changes).
+deploymentAnnotations: {}
 podLabels: {}
 commonLabels: {}
 

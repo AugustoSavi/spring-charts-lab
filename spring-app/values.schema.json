@@ -43,6 +43,7 @@
       }
     },
     "podAnnotations": { "type": "object", "additionalProperties": true },
+    "deploymentAnnotations": { "type": "object", "additionalProperties": true },
     "podLabels": { "type": "object", "additionalProperties": true },
     "commonLabels": { "type": "object", "additionalProperties": true },
     "podSecurityContext": { "type": "object", "additionalProperties": true },
